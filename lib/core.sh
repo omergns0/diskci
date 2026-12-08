@@ -58,6 +58,52 @@ ayarlari_yukle() {
     sayi_kontrol DOLULUK_ESIGI "$DOLULUK_ESIGI"
 }
 
+# Aracın çalışması için gereken komutlar
+GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum)
+
+# Gerekli komutların sistemde kurulu olup olmadığını kontrol eder.
+# Eksik komut varsa hepsini listeleyip 1 döndürür.
+bagimliliklari_kontrol() {
+    local komut
+    local eksikler=()
+
+    for komut in "${GEREKLI_KOMUTLAR[@]}"; do
+        if ! command -v "$komut" > /dev/null 2>&1; then
+            eksikler+=("$komut")
+        fi
+    done
+
+    if [ ${#eksikler[@]} -gt 0 ]; then
+        hata "Eksik komutlar: ${eksikler[*]}"
+        echo "Kurmak için: sudo apt install coreutils findutils gawk sed" >&2
+        return 1
+    fi
+    return 0
+}
+
+# Arayüz kipleri için tek bir programın kurulu olup olmadığını kontrol eder.
+# Kullanım: arayuz_kontrol zenity
+arayuz_kontrol() {
+    if ! command -v "$1" > /dev/null 2>&1; then
+        hata "$1 kurulu değil. Kurmak için: sudo apt install $1"
+        return 1
+    fi
+    return 0
+}
+
+# Verilen yolun var olan ve okunabilen bir dizin olup olmadığını kontrol eder.
+dizin_kontrol() {
+    if [ ! -d "$1" ]; then
+        hata "Dizin bulunamadı: $1"
+        return 1
+    fi
+    if [ ! -r "$1" ]; then
+        hata "Dizini okuma izniniz yok: $1"
+        return 1
+    fi
+    return 0
+}
+
 # Kullanım bilgisini yazdırır.
 kullanim() {
     cat <<EOF

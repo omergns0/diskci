@@ -8,13 +8,16 @@ BETIK_DIZINI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$BETIK_DIZINI/lib/core.sh"
 
 ayarlari_yukle
+bagimliliklari_kontrol || exit 1
 
 case "$1" in
     --gui)
+        arayuz_kontrol zenity || exit 1
         log_yaz BILGI "GUI kipi başlatıldı"
         echo "GUI kipi henüz hazır değil."
         ;;
     --tui)
+        arayuz_kontrol whiptail || exit 1
         log_yaz BILGI "TUI kipi başlatıldı"
         echo "TUI kipi henüz hazır değil."
         ;;
