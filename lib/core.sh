@@ -113,6 +113,9 @@ Kullanım: $(basename "$0") [SEÇENEK]
 
   --gui        Grafik arayüzü açar (Zenity)
   --tui        Terminal arayüzünü açar (whiptail)
+  --buyuk [DIZIN]
+               En büyük dosya ve dizinleri listeler
+               (dizin verilmezse ayarlardaki HEDEF_DIZIN)
   --rapor      Arayüz açmadan disk raporu üretir (cron için)
   --yardim     Bu yardımı gösterir
 

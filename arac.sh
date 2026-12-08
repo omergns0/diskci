@@ -6,6 +6,8 @@ BETIK_DIZINI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=lib/core.sh
 source "$BETIK_DIZINI/lib/core.sh"
+# shellcheck source=lib/analiz.sh
+source "$BETIK_DIZINI/lib/analiz.sh"
 
 ayarlari_yukle
 bagimliliklari_kontrol || exit 1
@@ -20,6 +22,16 @@ case "$1" in
         arayuz_kontrol whiptail || exit 1
         log_yaz BILGI "TUI kipi başlatıldı"
         echo "TUI kipi henüz hazır değil."
+        ;;
+    --buyuk)
+        # Dizin verilmezse ayar dosyasındaki HEDEF_DIZIN kullanılır
+        dizin="${2:-$HEDEF_DIZIN}"
+        dizin_kontrol "$dizin" || exit 1
+        echo "=== En büyük $LISTE_SAYISI dosya: $dizin ==="
+        en_buyuk_dosyalar "$dizin" "$LISTE_SAYISI" || exit 1
+        echo
+        echo "=== En büyük $LISTE_SAYISI dizin: $dizin ==="
+        en_buyuk_dizinler "$dizin" "$LISTE_SAYISI" || exit 1
         ;;
     --rapor)
         log_yaz BILGI "Rapor kipi başlatıldı"
