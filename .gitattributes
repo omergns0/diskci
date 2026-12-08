@@ -1,0 +1,3 @@
+# Bash betikleri Linux'ta çalışacağı için satır sonları her zaman LF olmalı
+* text=auto eol=lf
+*.png binary
