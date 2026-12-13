@@ -64,7 +64,7 @@ ayarlari_yukle() {
 }
 
 # Aracın çalışması için gereken komutlar
-GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln grep cut tr tac rmdir)
+GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln grep cut tr tac rmdir hostname)
 
 # Gerekli komutların sistemde kurulu olup olmadığını kontrol eder.
 # Eksik komut varsa hepsini listeleyip 1 döndürür.

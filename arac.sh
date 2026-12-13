@@ -10,6 +10,8 @@ source "$BETIK_DIZINI/lib/core.sh"
 source "$BETIK_DIZINI/lib/analiz.sh"
 # shellcheck source=lib/temizlik.sh
 source "$BETIK_DIZINI/lib/temizlik.sh"
+# shellcheck source=lib/rapor.sh
+source "$BETIK_DIZINI/lib/rapor.sh"
 
 ayarlari_yukle
 bagimliliklari_kontrol || exit 1
@@ -74,8 +76,7 @@ case "$1" in
         fi
         ;;
     --rapor)
-        log_yaz BILGI "Rapor kipi başlatıldı"
-        echo "Rapor işlevi henüz hazır değil."
+        rapor_olustur || exit 1
         ;;
     ""|-h|--yardim)
         kullanim
