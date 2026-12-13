@@ -1,0 +1,2 @@
+README ekran görüntüleri bu klasöre konur:
+cli.png, tui-menu.png, tui-sonuc.png, gui-menu.png, gui-yinelenen.png, gui-rapor.png
