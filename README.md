@@ -115,7 +115,7 @@ pencerede gösterilir, silme ve birleştirme öncesinde onay sorulur.
 ./arac.sh --gui
 ```
 
-Dizin, dosya seçme penceresinden seçilir. Uzun taramalarda bekleme penceresi gösterilir.
+Dizin yolu metin kutusuna yazılır (varsayılan: `HEDEF_DIZIN`, `~` kullanılabilir). Uzun taramalarda bekleme penceresi gösterilir.
 
 ![GUI ana menü](docs/ekran/gui-menu.png)
 ![GUI yinelenen dosyalar](docs/ekran/gui-yinelenen.png)

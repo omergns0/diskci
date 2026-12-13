@@ -8,11 +8,16 @@ GUI_BASLIK="diskci - Disk Analiz ve Temizlik Aracı"
 # Fonksiyon çıktılarının geçici olarak yazılacağı dosya
 GUI_CIKTI=""
 
-# Dizin seçme penceresi açar. İptal edilirse 1 döndürür.
+# Taranacak dizini metin kutusuyla sorar (varsayılan: HEDEF_DIZIN).
+# Dosya seçme penceresi küçük ekranlarda düğmeleri gizleyebildiği için
+# metin kutusu tercih edildi. "~" ile başlayan yollar ev dizinine çevrilir.
+# İptal edilirse 1 döndürür.
 gui_dizin_sec() {
-    zenity --file-selection --directory \
-        --title="Taranacak dizini seçin" \
-        --filename="$HEDEF_DIZIN/" 2> /dev/null
+    local dizin
+    dizin=$(zenity --entry --title="$GUI_BASLIK" --width=500 \
+        --text="Taranacak dizini yazın:" \
+        --entry-text="$HEDEF_DIZIN" 2> /dev/null) || return 1
+    echo "${dizin/#\~/$HOME}"
 }
 
 # Uzun süren bir fonksiyonu çalıştırırken "lütfen bekleyin" penceresi gösterir.
@@ -133,7 +138,7 @@ Değiştirmek için: $BETIK_DIZINI/ayarlar.conf" 2> /dev/null
 
 # Ana menü döngüsü
 gui_baslat() {
-    local secim
+    local secim durum
 
     if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ]; then
         hata "Grafik ortam bulunamadı (DISPLAY yok). TUI için: $0 --tui"
@@ -146,6 +151,8 @@ gui_baslat() {
     log_yaz BILGI "GUI kipi başlatıldı"
 
     while true; do
+        # zenity'nin tema uyarıları ekranı doldurmasın diye hata çıktısı
+        # geçici dosyaya alınır; yalnızca gerçek bir hata olursa log'a yazılır
         secim=$(zenity --list --title="$GUI_BASLIK" --text="Bir işlem seçin:" \
             --column="No" --column="İşlem" --hide-column=1 \
             --width=480 --height=380 \
@@ -154,7 +161,16 @@ gui_baslat() {
             3 "Eski geçici dosyalar ve boş dizinler (temizlik)" \
             4 "Disk ve inode raporu" \
             5 "Zamanlanmış rapor (cron)" \
-            6 "Ayarları göster" 2> /dev/null) || break
+            6 "Ayarları göster" 2> "$GUI_CIKTI")
+        durum=$?
+
+        # 0: seçim yapıldı, 1: kullanıcı pencereyi kapattı, diğerleri: hata
+        if [ "$durum" -eq 1 ]; then
+            break
+        elif [ "$durum" -ne 0 ]; then
+            hata "zenity beklenmedik şekilde kapandı (çıkış kodu $durum): $(grep -v -e 'Gtk-WARNING' -e 'libEGL' -e '^$' "$GUI_CIKTI" | head -n 3)"
+            return 1
+        fi
 
         case "$secim" in
             1) gui_buyuk_dosyalar ;;

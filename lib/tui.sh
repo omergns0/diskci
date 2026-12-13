@@ -10,12 +10,15 @@ TUI_GENISLIK=78
 # Fonksiyon çıktılarının geçici olarak yazılacağı dosya
 TUI_CIKTI=""
 
-# whiptail ile dizin adı sorar. İptal edilirse 1 döndürür.
+# whiptail ile dizin adı sorar. "~" ile başlayan yollar ev dizinine çevrilir.
+# İptal edilirse 1 döndürür.
 # Kullanım: dizin=$(tui_dizin_sor) || return
 tui_dizin_sor() {
-    whiptail --title "$TUI_BASLIK" \
+    local dizin
+    dizin=$(whiptail --title "$TUI_BASLIK" \
         --inputbox "Taranacak dizini girin:" 10 "$TUI_GENISLIK" "$HEDEF_DIZIN" \
-        3>&1 1>&2 2>&3
+        3>&1 1>&2 2>&3) || return 1
+    echo "${dizin/#\~/$HOME}"
 }
 
 # TUI_CIKTI dosyasının içeriğini kaydırılabilir bir pencerede gösterir.
