@@ -16,6 +16,8 @@ source "$BETIK_DIZINI/lib/rapor.sh"
 source "$BETIK_DIZINI/lib/cron.sh"
 # shellcheck source=lib/tui.sh
 source "$BETIK_DIZINI/lib/tui.sh"
+# shellcheck source=lib/gui.sh
+source "$BETIK_DIZINI/lib/gui.sh"
 
 ayarlari_yukle
 bagimliliklari_kontrol || exit 1
@@ -23,8 +25,7 @@ bagimliliklari_kontrol || exit 1
 case "$1" in
     --gui)
         arayuz_kontrol zenity || exit 1
-        log_yaz BILGI "GUI kipi başlatıldı"
-        echo "GUI kipi henüz hazır değil."
+        gui_baslat || exit 1
         ;;
     --tui)
         arayuz_kontrol whiptail || exit 1
