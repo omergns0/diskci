@@ -39,6 +39,22 @@ case "$1" in
         echo "=== Yinelenen dosyalar: $dizin ==="
         yinelenenleri_bul "$dizin" || exit 1
         ;;
+    --birlestir)
+        dizin="${2:-$HEDEF_DIZIN}"
+        dizin_kontrol "$dizin" || exit 1
+        echo "=== Yinelenen dosyalar: $dizin ==="
+        yinelenenleri_bul "$dizin" || exit 1
+        if [ ! -s "$YINELENEN_LISTESI" ]; then
+            exit 0
+        fi
+        echo
+        if onay_al "Her grubun ilk dosyası korunacak, diğerleri sert link yapılacak. Devam edilsin mi?"; then
+            sert_link_birlestir || exit 1
+        else
+            echo "İşlem iptal edildi."
+            log_yaz BILGI "Sert link birleştirme kullanıcı tarafından iptal edildi"
+        fi
+        ;;
     --rapor)
         log_yaz BILGI "Rapor kipi başlatıldı"
         echo "Rapor işlevi henüz hazır değil."

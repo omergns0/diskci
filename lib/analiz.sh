@@ -82,7 +82,7 @@ yinelenenleri_bul() {
 # YINELENEN_LISTESI dosyasındaki grupları ekrana yazar ve
 # birleştirilirse ne kadar alan kazanılacağını hesaplar.
 yinelenenleri_goster() {
-    local satir hash yol boyut
+    local satir hash yol boyut asil_inode
     local onceki=""
     local grup=0
     local fazla=0
@@ -104,6 +104,11 @@ yinelenenleri_goster() {
             echo
             echo "--- Grup $grup ---"
             onceki="$hash"
+            asil_inode=$(stat -c %i "$yol")
+        elif [ "$(stat -c %i "$yol")" = "$asil_inode" ]; then
+            # İlk dosyayla aynı inode: zaten sert link, ek yer kaplamıyor
+            echo "  $yol  (zaten sert link)"
+            continue
         else
             # Gruptaki diğer dosyalar fazla kopya sayılır
             boyut=$(stat -c %s "$yol")
@@ -116,4 +121,65 @@ yinelenenleri_goster() {
     echo
     echo "Toplam $grup grup, $fazla fazla kopya."
     echo "Sert link ile birleştirilirse kazanılacak alan: $(numfmt --to=iec "$kazanc")"
+}
+
+# Yinelenen dosyaları sert link ile birleştirir.
+# Her grubun ilk dosyası korunur; diğer kopyalar silinip yerlerine
+# ilk dosyaya bağlanan sert link konur. Böylece dosyalar yerinde kalır
+# ama disk üzerinde tek kopya yer kaplar.
+# Önce yinelenenleri_bul çalıştırılmış olmalıdır. Onay, bu fonksiyonu
+# çağıran arayüzde alınır.
+sert_link_birlestir() {
+    local satir hash yol asil boyut gecici
+    local onceki=""
+    local sayi=0
+    local kazanc=0
+
+    if [ ! -s "$YINELENEN_LISTESI" ]; then
+        hata "Birleştirilecek yinelenen dosya listesi yok, önce tarama yapın."
+        return 1
+    fi
+
+    while IFS= read -r satir; do
+        if [ -z "$satir" ]; then
+            continue
+        fi
+        hash="${satir:0:32}"
+        yol="${satir:34}"
+
+        # Grubun ilk dosyası korunacak asıl dosyadır
+        if [ "$hash" != "$onceki" ]; then
+            onceki="$hash"
+            asil="$yol"
+            continue
+        fi
+
+        # Zaten aynı inode'u gösteriyorsa daha önce birleştirilmiş demektir
+        if [ "$(stat -c %i "$asil")" = "$(stat -c %i "$yol")" ]; then
+            continue
+        fi
+
+        # Tarama ile birleştirme arasında dosya değişmiş olabilir: tekrar karşılaştır
+        if ! cmp -s "$asil" "$yol"; then
+            hata "İçerik artık aynı değil, atlandı: $yol"
+            continue
+        fi
+
+        boyut=$(stat -c %s "$yol")
+        gecici="$yol.diskci_gecici"
+
+        # Önce geçici isimle link kurulur, başarılı olursa kopyanın yerine taşınır.
+        # Link kurulamazsa (örneğin farklı disk bölümü) kopya silinmemiş olur.
+        if ln "$asil" "$gecici" 2>> "$LOG_DOSYASI" && mv -f "$gecici" "$yol"; then
+            sayi=$((sayi + 1))
+            kazanc=$((kazanc + boyut))
+            log_yaz BILGI "Sert link ile birleştirildi: $yol -> $asil"
+        else
+            rm -f "$gecici"
+            hata "Birleştirilemedi: $yol"
+        fi
+    done < "$YINELENEN_LISTESI"
+
+    echo "$sayi dosya birleştirildi, $(numfmt --to=iec "$kazanc") alan kazanıldı."
+    log_yaz BILGI "Birleştirme bitti: $sayi dosya, $kazanc bayt"
 }

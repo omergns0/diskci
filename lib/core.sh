@@ -62,7 +62,7 @@ ayarlari_yukle() {
 }
 
 # Aracın çalışması için gereken komutlar
-GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt)
+GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln)
 
 # Gerekli komutların sistemde kurulu olup olmadığını kontrol eder.
 # Eksik komut varsa hepsini listeleyip 1 döndürür.
@@ -78,7 +78,7 @@ bagimliliklari_kontrol() {
 
     if [ ${#eksikler[@]} -gt 0 ]; then
         hata "Eksik komutlar: ${eksikler[*]}"
-        echo "Kurmak için: sudo apt install coreutils findutils gawk sed" >&2
+        echo "Kurmak için: sudo apt install coreutils findutils gawk sed diffutils" >&2
         return 1
     fi
     return 0
@@ -107,6 +107,24 @@ dizin_kontrol() {
     return 0
 }
 
+# Kullanıcıdan evet/hayır onayı alır. Evet ise 0 döndürür.
+# Terminal yoksa (örneğin cron) onay alınamayacağı için hayır sayılır.
+# Kullanım: onay_al "Silinsin mi?"
+onay_al() {
+    local cevap
+
+    if [ ! -t 0 ]; then
+        echo "Onay gerektiren işlem terminal olmadan yapılamaz." >&2
+        return 1
+    fi
+
+    read -r -p "$1 (e/h): " cevap
+    case "$cevap" in
+        e|E|evet|Evet) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # Kullanım bilgisini yazdırır.
 kullanim() {
     cat <<EOF
@@ -121,6 +139,8 @@ Kullanım: $(basename "$0") [SEÇENEK]
                (dizin verilmezse ayarlardaki HEDEF_DIZIN)
   --yinelenen [DIZIN]
                İçeriği aynı olan dosyaları gruplar halinde listeler
+  --birlestir [DIZIN]
+               Yinelenen dosyaları onay alarak sert link ile birleştirir
   --rapor      Arayüz açmadan disk raporu üretir (cron için)
   --yardim     Bu yardımı gösterir
 
