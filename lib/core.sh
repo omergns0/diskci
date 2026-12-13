@@ -49,6 +49,8 @@ ayarlari_yukle() {
 
     # Yinelenen dosya taramasının sonucu bu dosyada tutulur
     YINELENEN_LISTESI="$RAPOR_DIZINI/yinelenenler.txt"
+    # Temizlik taramasında bulunan silinecek adaylar bu dosyada tutulur
+    TEMIZLIK_LISTESI="$RAPOR_DIZINI/temizlik_adaylari.txt"
 
     if ! mkdir -p "$(dirname "$LOG_DOSYASI")" "$RAPOR_DIZINI" 2>/dev/null; then
         echo "HATA: Log veya rapor dizini oluşturulamadı." >&2
@@ -62,7 +64,7 @@ ayarlari_yukle() {
 }
 
 # Aracın çalışması için gereken komutlar
-GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln)
+GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln grep cut tr tac rmdir)
 
 # Gerekli komutların sistemde kurulu olup olmadığını kontrol eder.
 # Eksik komut varsa hepsini listeleyip 1 döndürür.
@@ -141,6 +143,9 @@ Kullanım: $(basename "$0") [SEÇENEK]
                İçeriği aynı olan dosyaları gruplar halinde listeler
   --birlestir [DIZIN]
                Yinelenen dosyaları onay alarak sert link ile birleştirir
+  --temizlik [DIZIN]
+               GUN_SINIRI günden eski geçici dosyaları ve boş dizinleri
+               listeler, onay alarak siler
   --rapor      Arayüz açmadan disk raporu üretir (cron için)
   --yardim     Bu yardımı gösterir
 

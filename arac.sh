@@ -8,6 +8,8 @@ BETIK_DIZINI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$BETIK_DIZINI/lib/core.sh"
 # shellcheck source=lib/analiz.sh
 source "$BETIK_DIZINI/lib/analiz.sh"
+# shellcheck source=lib/temizlik.sh
+source "$BETIK_DIZINI/lib/temizlik.sh"
 
 ayarlari_yukle
 bagimliliklari_kontrol || exit 1
@@ -53,6 +55,22 @@ case "$1" in
         else
             echo "İşlem iptal edildi."
             log_yaz BILGI "Sert link birleştirme kullanıcı tarafından iptal edildi"
+        fi
+        ;;
+    --temizlik)
+        dizin="${2:-$HEDEF_DIZIN}"
+        dizin_kontrol "$dizin" || exit 1
+        echo "=== Temizlik adayları: $dizin ==="
+        temizlik_adaylarini_bul "$dizin" "$GUN_SINIRI" || exit 1
+        if [ ! -s "$TEMIZLIK_LISTESI" ]; then
+            exit 0
+        fi
+        echo
+        if onay_al "Listelenen dosyalar ve boş dizinler silinecek. Devam edilsin mi?"; then
+            temizlik_yap || exit 1
+        else
+            echo "İşlem iptal edildi."
+            log_yaz BILGI "Temizlik kullanıcı tarafından iptal edildi"
         fi
         ;;
     --rapor)
