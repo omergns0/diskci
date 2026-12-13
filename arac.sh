@@ -12,6 +12,8 @@ source "$BETIK_DIZINI/lib/analiz.sh"
 source "$BETIK_DIZINI/lib/temizlik.sh"
 # shellcheck source=lib/rapor.sh
 source "$BETIK_DIZINI/lib/rapor.sh"
+# shellcheck source=lib/cron.sh
+source "$BETIK_DIZINI/lib/cron.sh"
 
 ayarlari_yukle
 bagimliliklari_kontrol || exit 1
@@ -77,6 +79,15 @@ case "$1" in
         ;;
     --rapor)
         rapor_olustur || exit 1
+        ;;
+    --cron-ekle)
+        cron_ekle "${2:-$CRON_ZAMANI}" || exit 1
+        ;;
+    --cron-kaldir)
+        cron_kaldir || exit 1
+        ;;
+    --cron-durum)
+        cron_durum || exit 1
         ;;
     ""|-h|--yardim)
         kullanim

@@ -44,6 +44,7 @@ ayarlari_yukle() {
     LISTE_SAYISI="${LISTE_SAYISI:-10}"
     GUN_SINIRI="${GUN_SINIRI:-7}"
     DOLULUK_ESIGI="${DOLULUK_ESIGI:-80}"
+    CRON_ZAMANI="${CRON_ZAMANI:-0 9 * * *}"
     LOG_DOSYASI="${LOG_DOSYASI:-$HOME/.diskci/diskci.log}"
     RAPOR_DIZINI="${RAPOR_DIZINI:-$HOME/.diskci/raporlar}"
 
@@ -147,6 +148,11 @@ Kullanım: $(basename "$0") [SEÇENEK]
                GUN_SINIRI günden eski geçici dosyaları ve boş dizinleri
                listeler, onay alarak siler
   --rapor      Arayüz açmadan disk raporu üretir (cron için)
+  --cron-ekle [ZAMAN]
+               Raporu crontab'a ekler (varsayılan: ayarlardaki CRON_ZAMANI)
+  --cron-kaldir
+               Raporu crontab'dan kaldırır
+  --cron-durum Zamanlanmış görevi gösterir
   --yardim     Bu yardımı gösterir
 
 Ayarlar: $BETIK_DIZINI/ayarlar.conf
