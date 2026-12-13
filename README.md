@@ -165,16 +165,16 @@ GUI, TUI ve CLI kipleri aynı fonksiyonları (`en_buyuk_dosyalar`, `yinelenenler
 
 | No | Özellik | Dosya ve satır |
 |---|---|---|
-| 1 | Üç çalışma kipi | [`arac.sh:25`](arac.sh#L25) `case "$1"` ile kip seçimi; GUI [`arac.sh:26`](arac.sh#L26) → [`lib/gui.sh:135`](lib/gui.sh#L135), TUI [`arac.sh:30`](arac.sh#L30) → [`lib/tui.sh:129`](lib/tui.sh#L129), CLI [`arac.sh:34`](arac.sh#L34) – [`arac.sh:93`](arac.sh#L93) |
+| 1 | Üç çalışma kipi | [`arac.sh:25`](arac.sh#L25) `case "$1"` ile kip seçimi; GUI [`arac.sh:26`](arac.sh#L26) → [`lib/gui.sh:140`](lib/gui.sh#L140), TUI [`arac.sh:30`](arac.sh#L30) → [`lib/tui.sh:132`](lib/tui.sh#L132), CLI [`arac.sh:34`](arac.sh#L34) – [`arac.sh:93`](arac.sh#L93) |
 | 2 | Cron ile zamanlama | Ekleme [`lib/cron.sh:24`](lib/cron.sh#L24), kaldırma [`lib/cron.sh:51`](lib/cron.sh#L51), crontab'a yazma [`lib/cron.sh:41`](lib/cron.sh#L41); CLI seçenekleri [`arac.sh:85`](arac.sh#L85) – [`arac.sh:93`](arac.sh#L93) |
 | 3 | Günlük (log) tutma | `>>` ile tarihli log [`lib/core.sh:10`](lib/core.sh#L10); `2>>` ile hata çıktısı [`lib/analiz.sh:29`](lib/analiz.sh#L29), [`lib/analiz.sh:47`](lib/analiz.sh#L47), [`lib/analiz.sh:67`](lib/analiz.sh#L67), cron satırı [`lib/cron.sh:38`](lib/cron.sh#L38) |
 | 4 | Fonksiyonlar | 46 fonksiyon; örnek: [`lib/core.sh:7`](lib/core.sh#L7) `log_yaz`, [`lib/analiz.sh:21`](lib/analiz.sh#L21) `en_buyuk_dosyalar`, [`lib/analiz.sh:132`](lib/analiz.sh#L132) `sert_link_birlestir`, [`lib/rapor.sh:39`](lib/rapor.sh#L39) `rapor_olustur` |
-| 5 | Koşul ve döngüler | `if` [`lib/core.sh:22`](lib/core.sh#L22); `case` [`arac.sh:25`](arac.sh#L25), [`lib/temizlik.sh:69`](lib/temizlik.sh#L69); `for` [`lib/core.sh:76`](lib/core.sh#L76); `while` [`lib/analiz.sh:91`](lib/analiz.sh#L91), [`lib/tui.sh:138`](lib/tui.sh#L138) |
+| 5 | Koşul ve döngüler | `if` [`lib/core.sh:22`](lib/core.sh#L22); `case` [`arac.sh:25`](arac.sh#L25), [`lib/temizlik.sh:69`](lib/temizlik.sh#L69); `for` [`lib/core.sh:76`](lib/core.sh#L76); `while` [`lib/analiz.sh:91`](lib/analiz.sh#L91), [`lib/tui.sh:141`](lib/tui.sh#L141) |
 | 6 | Dizi | [`lib/core.sh:68`](lib/core.sh#L68) `GEREKLI_KOMUTLAR`, [`lib/core.sh:78`](lib/core.sh#L78) `eksikler+=`, [`lib/temizlik.sh:5`](lib/temizlik.sh#L5) `GECICI_DESENLER`, [`lib/rapor.sh:5`](lib/rapor.sh#L5) `HARIC_TUTULANLAR` |
 | 7 | Pipe zinciri | [`lib/analiz.sh:29`](lib/analiz.sh#L29) `find \| sort \| head \| awk`, [`lib/analiz.sh:47`](lib/analiz.sh#L47) `du \| sort \| sed \| head`, [`lib/analiz.sh:67`](lib/analiz.sh#L67) `find \| xargs md5sum \| sort \| uniq` |
 | 8 | Düzenli ifade | `grep -E` [`lib/core.sh:22`](lib/core.sh#L22) (sayı kontrolü), [`lib/cron.sh:10`](lib/cron.sh#L10) (cron zamanı); `awk` [`lib/rapor.sh:28`](lib/rapor.sh#L28); `sed` [`lib/analiz.sh:49`](lib/analiz.sh#L49) |
 | 9 | Ayarlar | Ayar dosyası okuma [`lib/core.sh:37`](lib/core.sh#L37), ortam değişkeni önceliği [`ayarlar.conf:7`](ayarlar.conf#L7), `DISKCI_AYAR` [`lib/core.sh:33`](lib/core.sh#L33) |
-| 10 | Hata kontrolü | Eksik bağımlılık [`lib/core.sh:72`](lib/core.sh#L72), [`lib/core.sh:92`](lib/core.sh#L92); yetkisiz erişim [`lib/core.sh:107`](lib/core.sh#L107); hatalı girdi [`lib/core.sh:21`](lib/core.sh#L21), [`arac.sh:98`](arac.sh#L98), [`lib/cron.sh:30`](lib/cron.sh#L30); çıkış kodu kontrolü [`lib/analiz.sh:173`](lib/analiz.sh#L173), [`lib/cron.sh:41`](lib/cron.sh#L41); grafik ortam yok [`lib/gui.sh:138`](lib/gui.sh#L138) |
+| 10 | Hata kontrolü | Eksik bağımlılık [`lib/core.sh:72`](lib/core.sh#L72), [`lib/core.sh:92`](lib/core.sh#L92); yetkisiz erişim [`lib/core.sh:107`](lib/core.sh#L107); hatalı girdi [`lib/core.sh:21`](lib/core.sh#L21), [`arac.sh:98`](arac.sh#L98), [`lib/cron.sh:30`](lib/cron.sh#L30); çıkış kodu kontrolü [`lib/analiz.sh:173`](lib/analiz.sh#L173), [`lib/cron.sh:41`](lib/cron.sh#L41); grafik ortam yok [`lib/gui.sh:143`](lib/gui.sh#L143), zenity hata kodu [`lib/gui.sh:170`](lib/gui.sh#L170) |
 
 ---
 
