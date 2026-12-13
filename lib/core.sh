@@ -47,6 +47,9 @@ ayarlari_yukle() {
     LOG_DOSYASI="${LOG_DOSYASI:-$HOME/.diskci/diskci.log}"
     RAPOR_DIZINI="${RAPOR_DIZINI:-$HOME/.diskci/raporlar}"
 
+    # Yinelenen dosya taramasının sonucu bu dosyada tutulur
+    YINELENEN_LISTESI="$RAPOR_DIZINI/yinelenenler.txt"
+
     if ! mkdir -p "$(dirname "$LOG_DOSYASI")" "$RAPOR_DIZINI" 2>/dev/null; then
         echo "HATA: Log veya rapor dizini oluşturulamadı." >&2
         exit 1
@@ -59,7 +62,7 @@ ayarlari_yukle() {
 }
 
 # Aracın çalışması için gereken komutlar
-GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum)
+GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt)
 
 # Gerekli komutların sistemde kurulu olup olmadığını kontrol eder.
 # Eksik komut varsa hepsini listeleyip 1 döndürür.
@@ -116,6 +119,8 @@ Kullanım: $(basename "$0") [SEÇENEK]
   --buyuk [DIZIN]
                En büyük dosya ve dizinleri listeler
                (dizin verilmezse ayarlardaki HEDEF_DIZIN)
+  --yinelenen [DIZIN]
+               İçeriği aynı olan dosyaları gruplar halinde listeler
   --rapor      Arayüz açmadan disk raporu üretir (cron için)
   --yardim     Bu yardımı gösterir
 

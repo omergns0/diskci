@@ -51,3 +51,69 @@ en_buyuk_dizinler() {
 
     log_yaz BILGI "En büyük $sayi dizin listelendi: $dizin"
 }
+
+# Bir dizin ağacında içeriği aynı olan (yinelenen) dosyaları bulur.
+# Sonuç "md5 özeti  yol" satırları halinde, her grup boş satırla ayrılmış
+# olarak YINELENEN_LISTESI dosyasına yazılır ve ekranda gösterilir.
+# Kullanım: yinelenenleri_bul DIZIN
+yinelenenleri_bul() {
+    local dizin="$1"
+
+    dizin_kontrol "$dizin" || return 1
+
+    # Boş dosyalar atlanır (-size +0). Her dosyanın md5 özeti alınır,
+    # özete göre sıralanır ve uniq yalnızca ilk 32 karakteri (özeti)
+    # aynı olan satırları gruplar halinde bırakır.
+    find "$dizin" -type f -size +0 -print0 2>> "$LOG_DOSYASI" \
+        | xargs -0 -r md5sum 2>> "$LOG_DOSYASI" \
+        | sort \
+        | uniq -w32 --all-repeated=separate > "$YINELENEN_LISTESI"
+
+    if [ ! -s "$YINELENEN_LISTESI" ]; then
+        echo "Yinelenen dosya bulunamadı."
+        log_yaz BILGI "Yinelenen dosya taraması: $dizin (bulunamadı)"
+        return 0
+    fi
+
+    yinelenenleri_goster
+    log_yaz BILGI "Yinelenen dosya taraması: $dizin"
+}
+
+# YINELENEN_LISTESI dosyasındaki grupları ekrana yazar ve
+# birleştirilirse ne kadar alan kazanılacağını hesaplar.
+yinelenenleri_goster() {
+    local satir hash yol boyut
+    local onceki=""
+    local grup=0
+    local fazla=0
+    local kazanc=0
+
+    while IFS= read -r satir; do
+        # Gruplar arasındaki boş satırları atla
+        if [ -z "$satir" ]; then
+            continue
+        fi
+
+        # md5sum satırı: 32 karakter özet + 2 ayraç karakteri + dosya yolu
+        hash="${satir:0:32}"
+        yol="${satir:34}"
+
+        if [ "$hash" != "$onceki" ]; then
+            # Yeni grup başladı: ilk dosya korunacak olan
+            grup=$((grup + 1))
+            echo
+            echo "--- Grup $grup ---"
+            onceki="$hash"
+        else
+            # Gruptaki diğer dosyalar fazla kopya sayılır
+            boyut=$(stat -c %s "$yol")
+            kazanc=$((kazanc + boyut))
+            fazla=$((fazla + 1))
+        fi
+        echo "  $yol"
+    done < "$YINELENEN_LISTESI"
+
+    echo
+    echo "Toplam $grup grup, $fazla fazla kopya."
+    echo "Sert link ile birleştirilirse kazanılacak alan: $(numfmt --to=iec "$kazanc")"
+}

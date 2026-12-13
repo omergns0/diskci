@@ -33,6 +33,12 @@ case "$1" in
         echo "=== En büyük $LISTE_SAYISI dizin: $dizin ==="
         en_buyuk_dizinler "$dizin" "$LISTE_SAYISI" || exit 1
         ;;
+    --yinelenen)
+        dizin="${2:-$HEDEF_DIZIN}"
+        dizin_kontrol "$dizin" || exit 1
+        echo "=== Yinelenen dosyalar: $dizin ==="
+        yinelenenleri_bul "$dizin" || exit 1
+        ;;
     --rapor)
         log_yaz BILGI "Rapor kipi başlatıldı"
         echo "Rapor işlevi henüz hazır değil."
