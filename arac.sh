@@ -14,6 +14,8 @@ source "$BETIK_DIZINI/lib/temizlik.sh"
 source "$BETIK_DIZINI/lib/rapor.sh"
 # shellcheck source=lib/cron.sh
 source "$BETIK_DIZINI/lib/cron.sh"
+# shellcheck source=lib/tui.sh
+source "$BETIK_DIZINI/lib/tui.sh"
 
 ayarlari_yukle
 bagimliliklari_kontrol || exit 1
@@ -26,8 +28,7 @@ case "$1" in
         ;;
     --tui)
         arayuz_kontrol whiptail || exit 1
-        log_yaz BILGI "TUI kipi başlatıldı"
-        echo "TUI kipi henüz hazır değil."
+        tui_baslat
         ;;
     --buyuk)
         # Dizin verilmezse ayar dosyasındaki HEDEF_DIZIN kullanılır
