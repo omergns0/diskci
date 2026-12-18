@@ -165,6 +165,11 @@ sert_link_birlestir() {
             continue
         fi
 
+        # Kopyanın yerine link koymak, bulunduğu dizine yazma izni ister
+        if ! yazma_kontrol "$(dirname -- "$yol")"; then
+            continue
+        fi
+
         boyut=$(stat -c %s "$yol")
         gecici="$yol.diskci_gecici"
 

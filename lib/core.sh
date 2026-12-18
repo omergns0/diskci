@@ -103,8 +103,23 @@ dizin_kontrol() {
         hata "Dizin bulunamadı: $1"
         return 1
     fi
-    if [ ! -r "$1" ]; then
+    if [ ! -r "$1" ] || [ ! -x "$1" ]; then
         hata "Dizini okuma izniniz yok: $1"
+        return 1
+    fi
+    return 0
+}
+
+# Bir dizinde dosya silmek veya yeni dosya (sert link) oluşturmak için
+# o dizine yazma izni gerekir. İzin yoksa anlaşılır bir hata verir.
+# Kullanım: yazma_kontrol "$(dirname -- "$yol")"
+yazma_kontrol() {
+    if [ ! -d "$1" ]; then
+        hata "Dizin artık yok: $1"
+        return 1
+    fi
+    if [ ! -w "$1" ] || [ ! -x "$1" ]; then
+        hata "Yetkiniz yok, bu dizinde değişiklik yapılamaz: $1 (dizinin sahibi olan kullanıcıyla çalıştırın)"
         return 1
     fi
     return 0

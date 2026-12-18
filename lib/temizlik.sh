@@ -66,6 +66,12 @@ temizlik_yap() {
 
     # Dizinler en derinden başlayarak silinsin diye liste ters çevrilir
     while IFS=$'\t' read -r tur yol; do
+        # Silme işlemi, öğenin bulunduğu dizine yazma izni ister
+        if ! yazma_kontrol "$(dirname -- "$yol")"; then
+            hatali=$((hatali + 1))
+            continue
+        fi
+
         case "$tur" in
             dosya)
                 if rm -f -- "$yol" 2>> "$LOG_DOSYASI"; then
