@@ -53,21 +53,58 @@ en_buyuk_dizinler() {
 }
 
 # Bir dizin ağacında içeriği aynı olan (yinelenen) dosyaları bulur.
+# Hızlı olması için iki aşamada çalışır:
+#   1. Bütün dosyaların yalnızca boyutuna bakılır. Boyutu başka hiçbir
+#      dosyayla aynı olmayan bir dosyanın kopyası olamaz, o yüzden elenir.
+#   2. md5 özeti (dosyanın tamamını okumayı gerektiren yavaş işlem) yalnızca
+#      boyutu başka bir dosyayla aynı olan aday dosyalar için hesaplanır.
 # Sonuç "md5 özeti  yol" satırları halinde, her grup boş satırla ayrılmış
 # olarak YINELENEN_LISTESI dosyasına yazılır ve ekranda gösterilir.
 # Kullanım: yinelenenleri_bul DIZIN
 yinelenenleri_bul() {
     local dizin="$1"
+    local boyutlar="$RAPOR_DIZINI/.boyutlar.tmp"
+    local adaylar="$RAPOR_DIZINI/.adaylar.tmp"
+    local toplam aday
 
     dizin_kontrol "$dizin" || return 1
 
-    # Boş dosyalar atlanır (-size +0). Her dosyanın md5 özeti alınır,
-    # özete göre sıralanır ve uniq yalnızca ilk 32 karakteri (özeti)
-    # aynı olan satırları gruplar halinde bırakır.
-    find "$dizin" -type f -size +0 -print0 2>> "$LOG_DOSYASI" \
+    # 1. aşama: YINELENEN_EN_KUCUK_KB değerinden büyük dosyalar "boyut<TAB>yol"
+    # olarak listelenir ve boyuta göre sıralanır. Boş dosyalar hep atlanır.
+    find "$dizin" -type f -size +"$((YINELENEN_EN_KUCUK_KB * 1024))"c \
+        -printf '%s\t%p\n' 2>> "$LOG_DOSYASI" \
+        | sort -t $'\t' -k1,1n > "$boyutlar"
+
+    # Sıralı listede boyutu bir önceki satırla aynı olan dosyalar aday olur.
+    # Bir boyut grubunun ilk dosyası, aynı boyutta ikinci dosya görülünce yazılır.
+    awk '{
+        boyut = substr($0, 1, index($0, "\t") - 1)
+        yol = substr($0, index($0, "\t") + 1)
+        if (boyut == onceki_boyut) {
+            if (!yazildi) print onceki_yol
+            print yol
+            yazildi = 1
+        } else {
+            onceki_boyut = boyut
+            onceki_yol = yol
+            yazildi = 0
+        }
+    }' "$boyutlar" > "$adaylar"
+
+    toplam=$(wc -l < "$boyutlar")
+    aday=$(wc -l < "$adaylar")
+
+    # 2. aşama: yalnızca adayların md5 özeti alınır, özete göre sıralanır ve
+    # uniq yalnızca ilk 32 karakteri (özeti) aynı olan satırları gruplar halinde bırakır.
+    tr '\n' '\0' < "$adaylar" \
         | xargs -0 -r md5sum 2>> "$LOG_DOSYASI" \
         | sort \
         | uniq -w32 --all-repeated=separate > "$YINELENEN_LISTESI"
+
+    rm -f "$boyutlar" "$adaylar"
+
+    echo "Taranan dosya: $toplam, boyutu başka bir dosyayla aynı olduğu için md5 hesaplanan: $aday"
+    log_yaz BILGI "Yinelenen taraması ön eleme: $toplam dosyadan $aday aday"
 
     if [ ! -s "$YINELENEN_LISTESI" ]; then
         echo "Yinelenen dosya bulunamadı."

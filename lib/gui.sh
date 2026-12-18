@@ -129,6 +129,7 @@ Hedef dizin: $HEDEF_DIZIN
 Liste sayısı: $LISTE_SAYISI
 Gün sınırı: $GUN_SINIRI
 Doluluk eşiği: %$DOLULUK_ESIGI
+Yinelenen taramada en küçük boyut: $YINELENEN_EN_KUCUK_KB KB
 Cron zamanı: $CRON_ZAMANI
 Log dosyası: $LOG_DOSYASI
 Rapor dizini: $RAPOR_DIZINI

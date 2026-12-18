@@ -47,6 +47,7 @@ ayarlari_yukle() {
     CRON_ZAMANI="${CRON_ZAMANI:-0 9 * * *}"
     LOG_DOSYASI="${LOG_DOSYASI:-$HOME/.diskci/diskci.log}"
     RAPOR_DIZINI="${RAPOR_DIZINI:-$HOME/.diskci/raporlar}"
+    YINELENEN_EN_KUCUK_KB="${YINELENEN_EN_KUCUK_KB:-0}"
 
     # Yinelenen dosya taramasının sonucu bu dosyada tutulur
     YINELENEN_LISTESI="$RAPOR_DIZINI/yinelenenler.txt"
@@ -62,10 +63,11 @@ ayarlari_yukle() {
     sayi_kontrol LISTE_SAYISI "$LISTE_SAYISI"
     sayi_kontrol GUN_SINIRI "$GUN_SINIRI"
     sayi_kontrol DOLULUK_ESIGI "$DOLULUK_ESIGI"
+    sayi_kontrol YINELENEN_EN_KUCUK_KB "$YINELENEN_EN_KUCUK_KB"
 }
 
 # Aracın çalışması için gereken komutlar
-GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln grep cut tr tac rmdir hostname)
+GEREKLI_KOMUTLAR=(find du df sort head awk sed md5sum xargs uniq stat numfmt cmp ln grep cut tr tac rmdir hostname wc)
 
 # Gerekli komutların sistemde kurulu olup olmadığını kontrol eder.
 # Eksik komut varsa hepsini listeleyip 1 döndürür.
