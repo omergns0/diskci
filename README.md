@@ -14,7 +14,7 @@ raporu üretir. Aynı fonksiyonlar üç farklı arayüzden kullanılabilir:
 | Terminal arayüzü (TUI) | `./arac.sh --tui` | whiptail |
 | Komut satırı (CLI) | `./arac.sh --rapor`, `--buyuk`, ... | — (cron ile zamanlanabilir) |
 
-**Tanıtım videosu:** _YouTube bağlantısı buraya eklenecek_
+**Tanıtım videosu:** [YouTube'da izle](https://www.youtube.com/watch?v=i4xKqX3axro) (kurulum ve üç kipin kullanımı)
 
 ---
 
