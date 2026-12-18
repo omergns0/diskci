@@ -21,7 +21,7 @@ raporu üretir. Aynı fonksiyonlar üç farklı arayüzden kullanılabilir:
 ## Özellikler
 
 - **En büyük dosya ve dizinler:** Bir dizin ağacındaki en büyük N dosyayı ve en büyük alt dizinleri listeler.
-- **Yinelenen dosyalar:** İçeriği aynı olan dosyaları md5 özetiyle bulur, gruplar halinde gösterir ve kazanılabilecek alanı hesaplar.
+- **Yinelenen dosyalar:** İçeriği aynı olan dosyaları md5 özetiyle bulur, gruplar halinde gösterir ve kazanılabilecek alanı hesaplar. Önce dosya boyutlarına bakar; boyutu başka hiçbir dosyayla aynı olmayanları eleyip md5 özetini yalnızca kalanlar için hesaplar.
 - **Sert link ile birleştirme:** Onay alındıktan sonra her grubun ilk dosyası korunur, diğer kopyaların yerine ona bağlanan sert link konur. Birleştirmeden önce dosyalar `cmp` ile tekrar karşılaştırılır; link kurulamazsa kopya silinmez.
 - **Temizlik:** Belirli günden eski geçici dosyaları (`*.tmp`, `*.bak`, `*~`, `*.swp` ...) ve boş dizinleri bulur, onay alarak siler.
 - **Rapor:** `df -h` ve `df -i` ile disk ve inode doluluk oranlarını gösterir, eşiği aşan bölümler için uyarı verir, raporu tarihli bir dosyaya kaydeder.
@@ -55,7 +55,7 @@ chmod +x arac.sh
 | Paket | Kullanıldığı yer |
 |---|---|
 | `bash` | Betiğin kendisi |
-| `coreutils` | `du`, `df`, `sort`, `head`, `stat`, `numfmt`, `md5sum`, `ln`, `tac`, `cut`, `tr` |
+| `coreutils` | `du`, `df`, `sort`, `head`, `stat`, `numfmt`, `md5sum`, `ln`, `tac`, `cut`, `tr`, `wc` |
 | `findutils` | `find`, `xargs` |
 | `gawk`, `sed`, `grep` | Metin işleme ve düzenli ifadeler |
 | `diffutils` | `cmp` (birleştirme öncesi karşılaştırma) |
@@ -135,6 +135,7 @@ Farklı bir ayar dosyası kullanmak için `DISKCI_AYAR=/yol/dosya.conf` verilebi
 | `LISTE_SAYISI` | `10` | Listelerde gösterilecek satır sayısı |
 | `GUN_SINIRI` | `7` | Kaç günden eski geçici dosyalar temizlik adayı sayılır |
 | `DOLULUK_ESIGI` | `80` | Raporda uyarı verilecek doluluk yüzdesi |
+| `YINELENEN_EN_KUCUK_KB` | `0` | Yinelenen taramasında yalnızca bu boyuttan (KB) büyük dosyalara bakılır; `0` ise boş olmayan bütün dosyalar taranır |
 | `CRON_ZAMANI` | `0 9 * * *` | Raporun cron ile çalışma zamanı |
 | `LOG_DOSYASI` | `~/.diskci/diskci.log` | Log dosyası |
 | `RAPOR_DIZINI` | `~/.diskci/raporlar` | Raporların kaydedildiği dizin |
@@ -165,16 +166,16 @@ GUI, TUI ve CLI kipleri aynı fonksiyonları (`en_buyuk_dosyalar`, `yinelenenler
 
 | No | Özellik | Dosya ve satır |
 |---|---|---|
-| 1 | Üç çalışma kipi | [`arac.sh:25`](arac.sh#L25) `case "$1"` ile kip seçimi; GUI [`arac.sh:26`](arac.sh#L26) → [`lib/gui.sh:140`](lib/gui.sh#L140), TUI [`arac.sh:30`](arac.sh#L30) → [`lib/tui.sh:132`](lib/tui.sh#L132), CLI [`arac.sh:34`](arac.sh#L34) – [`arac.sh:93`](arac.sh#L93) |
+| 1 | Üç çalışma kipi | [`arac.sh:25`](arac.sh#L25) `case "$1"` ile kip seçimi; GUI [`arac.sh:26`](arac.sh#L26) → [`lib/gui.sh:141`](lib/gui.sh#L141), TUI [`arac.sh:30`](arac.sh#L30) → [`lib/tui.sh:133`](lib/tui.sh#L133), CLI [`arac.sh:34`](arac.sh#L34) – [`arac.sh:93`](arac.sh#L93) |
 | 2 | Cron ile zamanlama | Ekleme [`lib/cron.sh:24`](lib/cron.sh#L24), kaldırma [`lib/cron.sh:51`](lib/cron.sh#L51), crontab'a yazma [`lib/cron.sh:41`](lib/cron.sh#L41); CLI seçenekleri [`arac.sh:85`](arac.sh#L85) – [`arac.sh:93`](arac.sh#L93) |
-| 3 | Günlük (log) tutma | `>>` ile tarihli log [`lib/core.sh:10`](lib/core.sh#L10); `2>>` ile hata çıktısı [`lib/analiz.sh:29`](lib/analiz.sh#L29), [`lib/analiz.sh:47`](lib/analiz.sh#L47), [`lib/analiz.sh:67`](lib/analiz.sh#L67), cron satırı [`lib/cron.sh:38`](lib/cron.sh#L38) |
-| 4 | Fonksiyonlar | 47 fonksiyon; örnek: [`lib/core.sh:7`](lib/core.sh#L7) `log_yaz`, [`lib/analiz.sh:21`](lib/analiz.sh#L21) `en_buyuk_dosyalar`, [`lib/analiz.sh:132`](lib/analiz.sh#L132) `sert_link_birlestir`, [`lib/rapor.sh:39`](lib/rapor.sh#L39) `rapor_olustur` |
-| 5 | Koşul ve döngüler | `if` [`lib/core.sh:22`](lib/core.sh#L22); `case` [`arac.sh:25`](arac.sh#L25), [`lib/temizlik.sh:75`](lib/temizlik.sh#L75); `for` [`lib/core.sh:76`](lib/core.sh#L76); `while` [`lib/analiz.sh:91`](lib/analiz.sh#L91), [`lib/tui.sh:141`](lib/tui.sh#L141) |
-| 6 | Dizi | [`lib/core.sh:68`](lib/core.sh#L68) `GEREKLI_KOMUTLAR`, [`lib/core.sh:78`](lib/core.sh#L78) `eksikler+=`, [`lib/temizlik.sh:5`](lib/temizlik.sh#L5) `GECICI_DESENLER`, [`lib/rapor.sh:5`](lib/rapor.sh#L5) `HARIC_TUTULANLAR` |
-| 7 | Pipe zinciri | [`lib/analiz.sh:29`](lib/analiz.sh#L29) `find \| sort \| head \| awk`, [`lib/analiz.sh:47`](lib/analiz.sh#L47) `du \| sort \| sed \| head`, [`lib/analiz.sh:67`](lib/analiz.sh#L67) `find \| xargs md5sum \| sort \| uniq` |
+| 3 | Günlük (log) tutma | `>>` ile tarihli log [`lib/core.sh:10`](lib/core.sh#L10); `2>>` ile hata çıktısı [`lib/analiz.sh:29`](lib/analiz.sh#L29), [`lib/analiz.sh:47`](lib/analiz.sh#L47), [`lib/analiz.sh:75`](lib/analiz.sh#L75), cron satırı [`lib/cron.sh:38`](lib/cron.sh#L38) |
+| 4 | Fonksiyonlar | 47 fonksiyon; örnek: [`lib/core.sh:7`](lib/core.sh#L7) `log_yaz`, [`lib/analiz.sh:21`](lib/analiz.sh#L21) `en_buyuk_dosyalar`, [`lib/analiz.sh:169`](lib/analiz.sh#L169) `sert_link_birlestir`, [`lib/rapor.sh:39`](lib/rapor.sh#L39) `rapor_olustur` |
+| 5 | Koşul ve döngüler | `if` [`lib/core.sh:22`](lib/core.sh#L22); `case` [`arac.sh:25`](arac.sh#L25), [`lib/temizlik.sh:75`](lib/temizlik.sh#L75); `for` [`lib/core.sh:78`](lib/core.sh#L78); `while` [`lib/analiz.sh:128`](lib/analiz.sh#L128), [`lib/tui.sh:142`](lib/tui.sh#L142) |
+| 6 | Dizi | [`lib/core.sh:70`](lib/core.sh#L70) `GEREKLI_KOMUTLAR`, [`lib/core.sh:80`](lib/core.sh#L80) `eksikler+=`, [`lib/temizlik.sh:5`](lib/temizlik.sh#L5) `GECICI_DESENLER`, [`lib/rapor.sh:5`](lib/rapor.sh#L5) `HARIC_TUTULANLAR` |
+| 7 | Pipe zinciri | [`lib/analiz.sh:29`](lib/analiz.sh#L29) `find \| sort \| head \| awk`, [`lib/analiz.sh:47`](lib/analiz.sh#L47) `du \| sort \| sed \| head`, [`lib/analiz.sh:99`](lib/analiz.sh#L99) `tr \| xargs md5sum \| sort \| uniq` |
 | 8 | Düzenli ifade | `grep -E` [`lib/core.sh:22`](lib/core.sh#L22) (sayı kontrolü), [`lib/cron.sh:10`](lib/cron.sh#L10) (cron zamanı); `awk` [`lib/rapor.sh:28`](lib/rapor.sh#L28) `sub(/%$/, "")`; `sed` [`lib/temizlik.sh:40`](lib/temizlik.sh#L40) `sed 's/^/  /'`, `grep` [`lib/temizlik.sh:40`](lib/temizlik.sh#L40) `'^dosya'` |
 | 9 | Ayarlar | Ayar dosyası okuma [`lib/core.sh:37`](lib/core.sh#L37), ortam değişkeni önceliği [`ayarlar.conf:7`](ayarlar.conf#L7), `DISKCI_AYAR` [`lib/core.sh:33`](lib/core.sh#L33) |
-| 10 | Hata kontrolü | Eksik bağımlılık [`lib/core.sh:72`](lib/core.sh#L72), [`lib/core.sh:92`](lib/core.sh#L92); yetkisiz çalıştırma: okuma izni [`lib/core.sh:106`](lib/core.sh#L106), silme ve link öncesi yazma izni [`lib/core.sh:116`](lib/core.sh#L116) (kullanıldığı yerler [`lib/temizlik.sh:70`](lib/temizlik.sh#L70), [`lib/analiz.sh:169`](lib/analiz.sh#L169)); hatalı girdi [`lib/core.sh:21`](lib/core.sh#L21), [`arac.sh:98`](arac.sh#L98), [`lib/cron.sh:30`](lib/cron.sh#L30); çıkış kodu kontrolü [`lib/analiz.sh:178`](lib/analiz.sh#L178), [`lib/cron.sh:41`](lib/cron.sh#L41); grafik ortam yok [`lib/gui.sh:143`](lib/gui.sh#L143), zenity hata kodu [`lib/gui.sh:170`](lib/gui.sh#L170) |
+| 10 | Hata kontrolü | Eksik bağımlılık [`lib/core.sh:74`](lib/core.sh#L74), [`lib/core.sh:94`](lib/core.sh#L94); yetkisiz çalıştırma: okuma izni [`lib/core.sh:108`](lib/core.sh#L108), silme ve link öncesi yazma izni [`lib/core.sh:118`](lib/core.sh#L118) (kullanıldığı yerler [`lib/temizlik.sh:70`](lib/temizlik.sh#L70), [`lib/analiz.sh:206`](lib/analiz.sh#L206)); hatalı girdi [`lib/core.sh:21`](lib/core.sh#L21), [`arac.sh:98`](arac.sh#L98), [`lib/cron.sh:30`](lib/cron.sh#L30); çıkış kodu kontrolü [`lib/analiz.sh:215`](lib/analiz.sh#L215), [`lib/cron.sh:41`](lib/cron.sh#L41); grafik ortam yok [`lib/gui.sh:144`](lib/gui.sh#L144), zenity hata kodu [`lib/gui.sh:171`](lib/gui.sh#L171) |
 
 ---
 
